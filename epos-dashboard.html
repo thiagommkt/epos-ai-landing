@@ -2136,15 +2136,22 @@ html[data-theme="light"] .col-cards::-webkit-scrollbar-thumb:hover{background:rg
   <div class="sec-head">
     <div>
       <div class="sec-title">NÚMEROS <span>REDES E GOOGLE</span></div>
-      <div class="sec-sub">FOTO DIÁRIA ÀS 06H10 (ANÚNCIOS DE HORA EM HORA) · COMPARAÇÃO COM O PERÍODO ANTERIOR</div>
+      <div class="sec-sub">ATUALIZA AO ABRIR O PAINEL (NO MÁXIMO A CADA 15 MIN) · COMPARAÇÃO COM O PERÍODO ANTERIOR</div>
     </div>
-    <div style="display:flex;gap:6px">
+    <div style="display:flex;gap:6px;flex-wrap:wrap">
+      <button class="num-per" id="num-atualizar" onclick="numAtualizar(true)">Atualizar agora</button>
       <button class="num-per" data-d="7" onclick="numLoad(7)">7 dias</button>
       <button class="num-per" data-d="30" onclick="numLoad(30)">30 dias</button>
     </div>
   </div>
   <div class="rule"></div>
+  <!-- 28/11 (Thiago: "ao abrir o dashboard, você já atualiza" · 15 min · uma busca por vez · só admin · botão respeita os 15 min):
+       webhook n8n "epos-numeros-atualizar" (3v0xER8aRAakl72B) roda as duas rotinas de coleta e devolve o horário. -->
+  <div class="num-estado" id="num-estado">Foto diária às 06h10 e anúncios de hora em hora.</div>
   <style>
+    .num-estado { font-family:var(--fM); font-size:11px; color:var(--muted); margin:-6px 0 14px; display:flex; align-items:center; gap:8px; flex-wrap:wrap; }
+    .num-girando { width:12px; height:12px; border:2px solid var(--bd); border-top-color:var(--purple); border-radius:50%; animation:spin .8s linear infinite; flex:none; }
+    #num-atualizar:disabled { opacity:.45; cursor:default; }
     .num-per { padding:6px 12px; background:transparent; border:1px solid var(--bd); color:var(--muted); font-family:var(--fD); font-size:11px; font-weight:600; letter-spacing:.08em; text-transform:uppercase; cursor:pointer; }
     .num-per.ativo { border-color:var(--purple); color:var(--text); background:var(--pur-l); }
     #num-corpo { display:flex; flex-direction:column; gap:16px; }
@@ -8176,6 +8183,7 @@ async function labPodeVer() {
     if (a) a.style.display = adm === true ? '' : 'none';
     const an = document.getElementById('nav-numeros');   // 16/11: aba Números, só admin
     if (an) an.style.display = adm === true ? '' : 'none';
+    if (adm === true) numAtualizar(false);   // 28/11: ao abrir o painel, os números já atualizam (regra dos 15 min no banco)
     const aq = document.getElementById('nav-quizzes');   // 25/11: aba Quizzes, só admin
     if (aq) aq.style.display = adm === true ? '' : 'none';
   } catch (e) {}
@@ -8774,6 +8782,60 @@ function numCartaoOrigem(o) {
 const NUM_PENDENTES = [
   ['Google Meu Negócio', 'Visualizações do perfil, ligações, pedidos de rota e cliques no site.', 'O Google só libera a API 60 dias depois da validação do perfil (lembrete no WhatsApp em 15/01/2027). Até lá, os números ficam na aba "Desempenho" do próprio perfil.'],
 ];
+// ═══ NÚMEROS AO ABRIR O PAINEL (28/11) ═══
+// Thiago: "ao abrir o dashboard, você já atualiza" + no máximo 1 atualização a cada 15 min + duas pessoas juntas = uma busca só +
+// só administrador + o botão "Atualizar agora" respeita os 15 min. As rotinas das 06h10 e de hora em hora continuam como estão.
+// Quem decide a vez é o banco (epos_numeros_pedir, atômico); o n8n roda as mesmas duas rotinas de coleta e devolve o horário.
+const NUM_ATUALIZAR_URL = 'https://webhook.eposmktfilmsia.com.br/webhook/epos-numeros-atualizar';
+const _numAtual = { rodando: false, estado: null, relogio: null };
+function numHora(iso) {
+  return iso ? new Date(iso).toLocaleTimeString('pt-BR', { timeZone: 'America/Sao_Paulo', hour: '2-digit', minute: '2-digit' }).replace(':', 'h') : '';
+}
+function numEstadoPintar() {
+  const box = document.getElementById('num-estado'), btn = document.getElementById('num-atualizar');
+  if (!box) return;
+  const e = _numAtual.estado || {};
+  const liberado = e.liberado_em ? new Date(e.liberado_em).getTime() : 0;
+  const espera = liberado > Date.now();
+  const rodando = _numAtual.rodando || e.motivo === 'rodando';
+  let txt;
+  if (rodando) txt = '<span class="num-girando"></span>Atualizando os números…';
+  else if (e.motivo === 'sem_permissao' || e.motivo === 'sem_login') txt = 'Só o administrador atualiza os números.';
+  else if (e.erro_rede || e.motivo === 'erro_banco') txt = 'Não consegui atualizar agora. Os números abaixo são da última atualização.';
+  else if (e.concluido_em) txt = `Atualizado às ${numHora(e.concluido_em)}`
+    + ((e.com_erro || e.status === 'erro') ? ' (uma das fontes não respondeu; as outras atualizaram)' : '')
+    + (espera ? ` · próxima atualização liberada às ${numHora(e.liberado_em)}` : '');
+  else txt = 'Foto diária às 06h10 e anúncios de hora em hora.';
+  box.innerHTML = txt;
+  if (btn) {
+    btn.disabled = rodando || espera;
+    btn.title = espera ? `No máximo 1 atualização a cada 15 minutos. Liberada às ${numHora(e.liberado_em)}.` : '';
+  }
+}
+async function numAtualizar(manual) {
+  if (_numAtual.rodando) return;
+  const e0 = _numAtual.estado || {};
+  if (manual && e0.liberado_em && new Date(e0.liberado_em).getTime() > Date.now()) { numEstadoPintar(); return; }   // botão respeita os 15 min
+  _numAtual.rodando = true;
+  numEstadoPintar();
+  let e;
+  try {
+    const ctl = new AbortController();
+    const prazo = setTimeout(() => ctl.abort(), 110000);
+    const r = await fetch(NUM_ATUALIZAR_URL, { method: 'POST', headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ token: PROXY_TOKEN }), signal: ctl.signal });
+    clearTimeout(prazo);
+    e = await r.json();
+  } catch (err) { e = { erro_rede: true }; }
+  _numAtual.rodando = false;
+  _numAtual.estado = e || { erro_rede: true };
+  numEstadoPintar();
+  if (!_numAtual.relogio) _numAtual.relogio = setInterval(numEstadoPintar, 30000);   // libera o botão quando passam os 15 min
+  if (e && e.motivo === 'rodando') { setTimeout(() => numAtualizar(false), 30000); return; }   // outra aba ou pessoa já está buscando
+  const outroAtualizou = e0.motivo === 'rodando' && e && e.concluido_em;   // a busca que estava rodando já terminou
+  const sec = document.getElementById('s-numeros');
+  if (e && (e.atualizado || outroAtualizou) && sec && sec.classList.contains('active')) numLoad();   // aba aberta: troca os cartões
+}
 async function numLoad(dias) {
   if (dias) _numDias = dias;
   document.querySelectorAll('.num-per').forEach(b => b.classList.toggle('ativo', +b.dataset.d === _numDias));
