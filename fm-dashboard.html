@@ -3148,11 +3148,25 @@ function seloProximoContato(telefone) {
 async function carregarTarefasLead(telefone) {
   const box = document.getElementById('panel-tarefas');
   if (!box) return;
-  const { data } = await sb(`tarefas?conta=eq.fm&lead_telefone=eq.${encodeURIComponent(telefone)}&status=in.(pendente,sugerida)&select=id,acao,quando,tipo,responsavel_id,status,mensagem_sugerida&order=quando.asc`);
+  const { data } = await sb(`tarefas?conta=eq.fm&lead_telefone=eq.${encodeURIComponent(telefone)}&status=in.(pendente,sugerida)&select=id,acao,quando,tipo,responsavel_id,status,mensagem_sugerida,plano&order=quando.asc`);
   if (window._panelLead?.telefone !== telefone) return;
   const ts = data || [];
   if (!ts.length) { box.innerHTML = '<div style="font-family:var(--fM);font-size:10px;color:var(--dim)">Nenhum contato agendado.</div>'; return; }
   box.innerHTML = ts.map(t => {
+    // 01/12 (igualar à Epos): mensagem pronta com Aprovar / ⚡ Enviar agora / Descartar. Sai pelo número do FM, pela fila central.
+    if (t.status === 'sugerida' && t.plano && t.mensagem_sugerida) {
+      const pl = t.plano;
+      return `<div class="tarefa-item tarefa-sugerida" style="padding:8px;border:1px dashed rgba(145,70,255,.5);margin-bottom:6px">
+        <div style="font-family:var(--fM);font-size:9px;color:var(--purple);letter-spacing:.06em;text-transform:uppercase;margin-bottom:4px">${pl.modelo === 'formulario_incompleto' ? '🟡 Formulário incompleto · mensagem de ajuda' : '✉️ Mensagem sugerida'} · número do FM</div>
+        <div style="font-size:12px;color:var(--text);margin-bottom:4px">${escHtml(t.acao)}</div>
+        <div style="font-family:var(--fM);font-size:10px;color:var(--dim);margin-bottom:6px">planejada para ${dataHoraBRT(t.quando)}</div>
+        <textarea id="plano-txt-${t.id}" maxlength="1000" aria-label="Mensagem a enviar" style="width:100%;min-height:70px;box-sizing:border-box;background:var(--bg3);border:1px solid var(--bd);color:var(--text);font-size:12px;padding:6px 8px;margin-bottom:6px">${escHtml(assinarComEu(t.mensagem_sugerida))}</textarea>
+        <div style="display:flex;gap:6px;flex-wrap:wrap">
+          <button onclick="aprovarPlanoFicha('${t.id}','${telefone}',false)" style="${_BTN_MINI};border:1px solid var(--bd-b);color:var(--purple)">Aprovar envio</button>
+          <button onclick="aprovarPlanoFicha('${t.id}','${telefone}',true)" style="${_BTN_MINI};border:1px solid rgba(0,245,160,.4);color:var(--neon)" title="Aprova e manda já pelo número do FM">⚡ Enviar agora</button>
+          <button onclick="descartarTarefa('${t.id}','${telefone}')" style="${_BTN_MINI};border:1px solid rgba(255,94,91,.4);color:#FF5E5B">Descartar</button>
+        </div></div>`;
+    }
     if (t.status === 'sugerida') {
       // Sugestão do Analista ainda não confirmada pelo vendedor (ele também pode responder pelo WhatsApp)
       return `<div class="tarefa-item tarefa-sugerida" style="padding:8px;border:1px dashed rgba(227,179,65,.5);margin-bottom:6px">
@@ -3263,6 +3277,26 @@ async function programarSugestao(id, telefone) {
     carregarTarefasLead(telefone);
     carregarAgendadasLead(telefone);
   } catch(e) { toast('Erro ao programar — tente novamente', 'err'); }
+}
+
+// 01/12 (igualar à Epos): aprova a mensagem sugerida. Vira mensagem programada (fm_aprovar_mensagem), que o
+// "[FM] CRM — Agendados e Lembretes" manda pelo número do FM, pela fila central. "Enviar agora" programa para já e chama a rodada.
+async function aprovarPlanoFicha(id, telefone, agora) {
+  const txt = (document.getElementById('plano-txt-' + id)?.value || '').trim();
+  if (!txt) { toast('Escreva a mensagem antes de aprovar', 'err'); return; }
+  const nome = (window._panelLead && window._panelLead.telefone === telefone && window._panelLead.nome) || maskPhone(telefone);
+  if (agora && !confirm(`Enviar agora para ${nome}, pelo número do FM?\n\nA mensagem sai em alguns segundos.`)) return;
+  try {
+    const r = await fetch(`${SB_URL}/rest/v1/rpc/fm_aprovar_mensagem`, { method: 'POST', headers: sbJson(), body: JSON.stringify({ p_tarefa_id: id, p_texto: txt, p_agora: !!agora }) });
+    const j = await r.json().catch(() => null);
+    if (!r.ok) throw new Error((j && (j.message || j.hint)) || ('erro ' + r.status));
+    if (agora) {
+      fetch('https://webhook.eposmktfilmsia.com.br/webhook/fm-crm-agendados-run', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: '{}' }).catch(() => {});
+      toast('✅ Aprovada. Sai em alguns segundos pelo número do FM', 'ok');
+    } else toast('✅ Aprovada. Sai às ' + dataHoraBRT(j), 'ok');
+    carregarTarefasLead(telefone);
+    carregarAgendadasLead(telefone);
+  } catch (e) { toast('Não aprovou: ' + e.message, 'err'); }
 }
 
 async function descartarTarefa(id, telefone) {
