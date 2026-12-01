@@ -4739,7 +4739,7 @@ async function carregarTarefasLead(telefone) {
     if (t.status === 'sugerida' && t.plano && t.mensagem_sugerida) {
       const pl = t.plano;
       return `<div class="tarefa-item tarefa-sugerida" style="padding:8px;border:1px dashed rgba(145,70,255,.5);margin-bottom:6px">
-        <div style="font-family:var(--fM);font-size:9px;color:var(--purple);letter-spacing:.06em;text-transform:uppercase;margin-bottom:4px">✉️ Plano do Analista · ${pl.retomada || 1}ª retomada · ${pl.numero === 'oficial' ? 'número de disparos' : 'número da Donna'}</div>
+        <div style="font-family:var(--fM);font-size:9px;color:var(--purple);letter-spacing:.06em;text-transform:uppercase;margin-bottom:4px">${pl.modelo === 'formulario_incompleto' ? '🟡 Formulário incompleto · mensagem de ajuda' : `✉️ Plano do Analista · ${pl.retomada || 1}ª retomada`} · ${pl.numero === 'oficial' ? 'número de disparos' : 'número da Donna'}</div>
         <div style="font-size:12px;color:var(--text);margin-bottom:4px">${escHtml(t.acao)}</div>
         <div style="font-family:var(--fM);font-size:10px;color:var(--dim);margin-bottom:6px">planejada para ${dataHoraBRT(t.quando)}</div>
         <textarea id="plano-txt-${t.id}" maxlength="1000" style="width:100%;min-height:70px;box-sizing:border-box;background:var(--bg3);border:1px solid var(--bd);color:var(--text);font-size:12px;padding:6px 8px;margin-bottom:6px">${escHtml(t.mensagem_sugerida)}</textarea>
