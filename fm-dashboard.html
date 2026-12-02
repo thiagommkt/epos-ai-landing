@@ -1571,6 +1571,10 @@ html[data-theme="light"] .col-cards::-webkit-scrollbar-thumb:hover{background:rg
       <svg viewBox="0 0 16 16" fill="currentColor"><path d="M1 3h14v2H1zM1 7h10v2H1zM1 11h12v2H1z" fill="none" stroke="currentColor" stroke-width="1.2"/><circle cx="13" cy="12" r="2" fill="currentColor"/></svg>
       Campanhas
     </a>
+    <a data-sec="remarketing" id="nav-remarketing" style="display:none" onclick="navTo('remarketing')">
+      <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.4"><path d="M13 3.5A6 6 0 1 0 14 8"/><path d="M14 2v3h-3"/><path d="M6 8h4M8 6v4" stroke-width="1.2"/></svg>
+      Remarketing
+    </a>
     <a data-sec="prospeccao" onclick="navTo('prospeccao')">
       <svg viewBox="0 0 16 16" fill="currentColor"><circle cx="7" cy="7" r="5" fill="none" stroke="currentColor" stroke-width="1.3"/><path d="M11 11l4 4" stroke="currentColor" stroke-width="1.5"/></svg>
       Prospecção
@@ -1993,6 +1997,53 @@ html[data-theme="light"] .col-cards::-webkit-scrollbar-thumb:hover{background:rg
   </div>
 
   <div id="campanhas-container"><div class="loading"></div></div>
+</section>
+
+<!-- ══ REMARKETING (01/12: igual à Epos; sai pelo número do FM, nada sem aprovação, a Ana continua desligada) ══ -->
+<section class="section" id="s-remarketing">
+  <div class="sec-head">
+    <div><div class="sec-title">REMARKETING <span>FM</span></div><div class="sec-sub">MENSAGENS PLANEJADAS · APROVAÇÃO · NÚMERO DO FM</div></div>
+    <button class="rm-btn" onclick="rmLoad()">↻ Recarregar</button>
+  </div>
+  <div class="rule"></div>
+  <style>
+    .rm-btn { padding:6px 14px; background:transparent; border:1px solid var(--bd); color:var(--muted); font-family:var(--fD); font-size:11px; font-weight:600; letter-spacing:.08em; text-transform:uppercase; cursor:pointer; transition:border-color .2s, color .2s; }
+    .rm-btn:hover { border-color:var(--bd-b); color:var(--text); }
+    .rm-btn.forte { background:var(--purple); border-color:var(--purple); color:#fff; }
+    .rm-btn.forte:hover { filter:brightness(1.08); }
+    .rm-btn:disabled { opacity:.5; cursor:default; }
+    .rm-abas { display:flex; gap:6px; flex-wrap:wrap; margin:0 0 14px; }
+    .rm-aba { padding:7px 12px; background:var(--bg2); border:1px solid var(--bd); color:var(--muted); font-family:var(--fB); font-size:12px; cursor:pointer; }
+    .rm-aba.ativo { border-color:var(--purple); color:var(--text); background:rgba(145,70,255,.10); }
+    .rm-aba b { font-family:var(--fD); margin-left:4px; }
+    .rm-barra { display:flex; gap:10px; align-items:center; flex-wrap:wrap; margin:0 0 12px; font-family:var(--fB); font-size:12px; color:var(--muted); }
+    .rm-lista { display:flex; flex-direction:column; gap:12px; }
+    .rm-card { background:var(--bg2); border:1px solid var(--bd); padding:14px 16px; display:flex; flex-direction:column; gap:10px; }
+    .rm-card.sel { border-color:var(--purple); }
+    .rm-topo { display:flex; gap:10px; align-items:flex-start; flex-wrap:wrap; }
+    .rm-topo h3 { flex:1 1 220px; margin:0; font-family:var(--fB); font-size:15px; font-weight:600; color:var(--text); line-height:1.35; }
+    .rm-chips { display:flex; gap:6px; flex-wrap:wrap; }
+    .rm-chip { font-family:var(--fD); font-size:10px; font-weight:700; letter-spacing:.06em; text-transform:uppercase; padding:2px 7px; border:1px solid var(--bd-b); color:var(--muted); }
+    .rm-chip.fm { color:var(--neon); border-color:var(--neon); }
+    .rm-chip.velha { color:#e8893d; border-color:#e8893d; }
+    .rm-txt { font-family:var(--fB); font-size:13px; line-height:1.55; color:var(--text); white-space:pre-wrap; }
+    .rm-txt small { display:block; font-size:11px; color:var(--muted); text-transform:uppercase; letter-spacing:.06em; margin-bottom:2px; font-family:var(--fD); white-space:normal; }
+    .rm-card textarea { width:100%; min-height:84px; resize:vertical; background:var(--bg3); border:1px solid var(--bd); color:var(--text); font-family:var(--fB); font-size:14px; line-height:1.5; padding:10px 12px; box-sizing:border-box; }
+    .rm-card textarea:focus { outline:none; border-color:var(--purple); }
+    .rm-acoes { display:flex; gap:8px; flex-wrap:wrap; align-items:center; }
+    .rm-acoes a { font-family:var(--fB); font-size:12px; color:var(--muted); margin-left:auto; }
+    .rm-status { font-family:var(--fB); font-size:12px; color:var(--muted); }
+    .rm-status.erro { color:var(--warn); }
+    .rm-vazio { padding:28px 16px; text-align:center; color:var(--muted); font-family:var(--fB); font-size:13px; line-height:1.6; background:var(--bg2); border:1px solid var(--bd); }
+    .rm-marca { display:flex; gap:6px; align-items:center; font-family:var(--fB); font-size:12px; color:var(--muted); cursor:pointer; }
+    @media (max-width: 860px) { .rm-acoes a { margin-left:0; flex-basis:100%; } .rm-btn { padding:8px 12px; } }
+  </style>
+  <div style="font-size:12px;color:var(--muted);margin:0 0 14px;font-family:var(--fB);line-height:1.55;max-width:760px">
+    Mensagens que o Analista e a recuperação de formulário deixaram prontas para retomar o contato. Nada sai sem aprovação. Aprove uma a uma ou em lote: a mensagem aprovada entra na fila do número do FM, com 15 minutos entre uma e outra, de segunda a sábado, das 9h às 19h (no máximo 40 por dia). ⚡ Enviar agora manda em segundos, fora da fila. Se a pessoa responder, a conversa cai no Chatwoot para a equipe: a Ana continua desligada.
+  </div>
+  <div class="rm-abas" id="rm-abas"></div>
+  <div class="rm-barra" id="rm-barra"></div>
+  <div class="rm-lista" id="rm-lista"><div class="loading"></div></div>
 </section>
 
 <!-- ══ PROSPECÇÃO ══ -->
@@ -3299,6 +3350,172 @@ async function aprovarPlanoFicha(id, telefone, agora) {
   } catch (e) { toast('Não aprovou: ' + e.message, 'err'); }
 }
 
+// ═══ REMARKETING FM (01/12, item 3 do plano "igualar FM à Epos") ═══
+// Mesma aba da Epos, com conta='fm'. Para aprovar = tarefas sugeridas com mensagem (Analista e formulário incompleto).
+// Aprovar → fm_aprovar_mensagem → mensagens_agendadas (fila do número do FM: 15 min entre envios, seg–sáb 9h–19h).
+// Quem envia: [FM] CRM — Agendados e Lembretes (fila central). A Ana continua desligada; só o administrador vê a aba.
+let _rmPlanos = [], _rmFila = [], _rmLeads = {}, _rmAba = 'aprovar', _rmSel = new Set(), _rmEdits = {};
+const RM_STATUS = { pendente: 'Na fila', enviada: 'Enviada', erro: 'Falhou', cancelada: 'Cancelada' };
+const RM_ORIGEM = { analista: 'Analista', formulario_incompleto: 'Formulário incompleto', torneira: 'Torneira' };
+async function rmPodeVer() {
+  try {
+    const adm = await fetch(`${SB_URL}/rest/v1/rpc/epos_eh_admin`, { method: 'POST', headers: _modoDonoHeaders(), body: '{}' }).then(r => r.json());
+    const a = document.getElementById('nav-remarketing');
+    if (a) a.style.display = adm === true ? '' : 'none';
+  } catch (e) {}
+}
+async function rmLoad() {
+  const lista = document.getElementById('rm-lista');
+  if (!lista) return;
+  lista.innerHTML = '<div class="loading"></div>';
+  const desde = new Date(Date.now() - 7 * 864e5).toISOString();
+  const [p, f] = await Promise.all([
+    sb('tarefas?conta=eq.fm&status=eq.sugerida&tipo=eq.contato&mensagem_sugerida=not.is.null&lead_telefone=not.like.5500000000*&select=id,lead_telefone,acao,quando,mensagem_sugerida,plano,origem,criada_em&order=criada_em.desc&limit=300'),
+    sb(`mensagens_agendadas?conta=eq.fm&lead_telefone=not.like.5500000000*&and=(or(tipo.is.null,tipo.neq.lembrete_reuniao),or(status.eq.pendente,agendada_para.gte.${desde}))&select=id,lead_telefone,texto,agendada_para,status,erro,enviada_em,criada_por,tipo&order=agendada_para.asc&limit=300`)]);
+  _rmPlanos = Array.isArray(p.data) ? p.data : []; _rmFila = Array.isArray(f.data) ? f.data : [];
+  const tels = [...new Set([..._rmPlanos, ..._rmFila].map(t => t.lead_telefone))];
+  _rmLeads = {};
+  for (let i = 0; i < tels.length; i += 100) {
+    const { data } = await sb(`fm_leads?telefone=in.(${tels.slice(i, i + 100).join(',')})&select=telefone,nome,crm_stage,chatwoot_conversation_id`);
+    (data || []).forEach(l => _rmLeads[l.telefone] = l);
+  }
+  _rmSel = new Set([..._rmSel].filter(id => _rmPlanos.some(t => t.id === id)));
+  rmRender();
+}
+function rmGrupo(aba) {
+  if (aba === 'aprovar') return _rmPlanos;
+  if (aba === 'fila') return _rmFila.filter(s => s.status === 'pendente');
+  return _rmFila.filter(s => s.status !== 'pendente').sort((a, b) => String(b.enviada_em || b.agendada_para).localeCompare(String(a.enviada_em || a.agendada_para)));
+}
+function rmRender() {
+  const abas = [['aprovar', 'Para aprovar'], ['fila', 'Na fila'], ['historico', 'Histórico (7 dias)']];
+  document.getElementById('rm-abas').innerHTML = abas.map(([k, t]) => `<button class="rm-aba${_rmAba === k ? ' ativo' : ''}" onclick="_rmAba='${k}';rmRender()">${t}<b>${rmGrupo(k).length}</b></button>`).join('');
+  const itens = rmGrupo(_rmAba);
+  document.getElementById('rm-barra').innerHTML = _rmAba === 'aprovar' && itens.length
+    ? `<label class="rm-marca"><input type="checkbox" onchange="rmMarcarTodos(this.checked)" ${itens.every(t => _rmSel.has(t.id)) ? 'checked' : ''}> Marcar todas</label>
+       <button class="rm-btn forte" onclick="rmAprovarSelecionadas()" ${_rmSel.size ? '' : 'disabled'}>Aprovar selecionadas (${_rmSel.size})</button>
+       <span>Saem pelo número do FM, 15 min entre uma e outra, seg–sáb das 9h às 19h. Sugestões com mais de 7 dias aparecem marcadas: confira se ainda fazem sentido.</span>` : '';
+  const lista = document.getElementById('rm-lista');
+  if (!itens.length) {
+    lista.innerHTML = `<div class="rm-vazio">${{ aprovar: 'Nenhuma mensagem esperando aprovação.', fila: 'Nada na fila de envio.', historico: 'Nenhum envio nos últimos 7 dias.' }[_rmAba]}</div>`;
+    return;
+  }
+  lista.innerHTML = itens.map(_rmAba === 'aprovar' ? rmCardPlano : rmCardFila).join('');
+}
+function rmNome(tel, pl) { return (pl && pl.nome) || (_rmLeads[tel] || {}).nome || maskPhone(tel); }
+function rmEtapa(tel) { const k = (_rmLeads[tel] || {}).crm_stage; const st = STAGES.find(x => x.key === String(k || '').toLowerCase()); return st ? st.label : (k || 'Sem etapa'); }
+function rmLinkConversa(tel) {
+  const id = Number((_rmLeads[tel] || {}).chatwoot_conversation_id);
+  return id ? `<a href="https://chatwoot.eposmktfilmsia.com.br/app/accounts/2/conversations/${id}" target="_blank" rel="noopener">Ver a conversa ↗</a>` : '';
+}
+function rmCardPlano(t) {
+  const pl = t.plano || {}, nome = rmNome(t.lead_telefone, pl);
+  const dias = Math.floor((Date.now() - Date.parse(t.criada_em)) / 864e5);
+  const origem = pl.modelo === 'formulario_incompleto' ? 'formulario_incompleto' : t.origem;
+  return `<div class="rm-card${_rmSel.has(t.id) ? ' sel' : ''}" id="rm-${t.id}">
+    <div class="rm-topo"><h3><a href="javascript:void(0)" onclick="abrirFichaPorTelefone('${escHtml(t.lead_telefone)}')" style="color:inherit;text-decoration:none">${escHtml(nome)}</a></h3>
+      <div class="rm-chips"><span class="rm-chip">${escHtml(RM_ORIGEM[origem] || origem || 'Sugestão')}</span><span class="rm-chip">${escHtml(rmEtapa(t.lead_telefone))}</span>
+        <span class="rm-chip${dias > 7 ? ' velha' : ''}">Sugerida ${dias < 1 ? 'hoje' : `há ${dias} dia${dias === 1 ? '' : 's'}`}</span><span class="rm-chip fm">Número do FM</span></div></div>
+    ${t.acao ? `<div class="rm-txt"><small>Por que retomar</small>${escHtml(t.acao)}</div>` : ''}
+    <div class="rm-txt"><small>Mensagem (pode editar antes de aprovar) · planejada para ${dataHoraBRT(t.quando)}</small></div>
+    <textarea id="rm-t-${t.id}" maxlength="1000" aria-label="Mensagem para ${escHtml(nome)}" oninput="_rmEdits['${t.id}']=this.value">${escHtml(_rmEdits[t.id] ?? assinarComEu(t.mensagem_sugerida) ?? '')}</textarea>
+    <div class="rm-acoes"><label class="rm-marca"><input type="checkbox" ${_rmSel.has(t.id) ? 'checked' : ''} onchange="rmMarcar('${t.id}',this.checked)"> Selecionar</label>
+      <button class="rm-btn forte" onclick="rmAprovar('${t.id}')">Aprovar</button><button class="rm-btn" onclick="rmEnviarAgoraPlano('${t.id}')" title="Aprova e manda já pelo número do FM, fora da fila">⚡ Enviar agora</button><button class="rm-btn" onclick="rmDescartarPlano('${t.id}')">Descartar</button>${rmLinkConversa(t.lead_telefone)}</div>
+  </div>`;
+}
+function rmCardFila(s) {
+  const nome = rmNome(s.lead_telefone);
+  const st = s.status === 'pendente'
+    ? `<span class="rm-status">Sai às ${dataHoraBRT(s.agendada_para)}${s.erro ? ' · ' + escHtml(s.erro) : ''}</span><button class="rm-btn forte" onclick="rmEnviarAgoraFila('${s.id}')" title="Manda já pelo número do FM, fora da fila">⚡ Enviar agora</button><button class="rm-btn" onclick="rmEditarFila('${s.id}')">Editar</button><button class="rm-btn" onclick="rmCancelarEnvio('${s.id}')">Cancelar envio</button>`
+    : `<span class="rm-status${['erro', 'cancelada'].includes(s.status) ? ' erro' : ''}">${RM_STATUS[s.status] || s.status}${s.enviada_em ? ' em ' + dataHoraBRT(s.enviada_em) : ''}${s.erro ? ' · ' + escHtml(s.erro) : ''}</span>`;
+  return `<div class="rm-card" id="rm-${s.id}">
+    <div class="rm-topo"><h3><a href="javascript:void(0)" onclick="abrirFichaPorTelefone('${escHtml(s.lead_telefone)}')" style="color:inherit;text-decoration:none">${escHtml(nome)}</a></h3>
+      <div class="rm-chips"><span class="rm-chip">${escHtml(rmEtapa(s.lead_telefone))}</span>${s.tipo === 'formulario_incompleto' ? '<span class="rm-chip">Formulário incompleto</span>' : ''}<span class="rm-chip fm">Número do FM</span></div></div>
+    <div class="rm-txt" id="rm-fm-${s.id}"><small>Mensagem · aprovada por ${escHtml(s.criada_por || 'equipe')}</small>${escHtml(s.texto)}</div>
+    <div class="rm-acoes">${st}${rmLinkConversa(s.lead_telefone)}</div>
+  </div>`;
+}
+function rmMarcar(id, on) { on ? _rmSel.add(id) : _rmSel.delete(id); rmRender(); }
+function rmMarcarTodos(on) { _rmPlanos.forEach(t => on ? _rmSel.add(t.id) : _rmSel.delete(t.id)); rmRender(); }
+async function rmAprovarRpc(id, texto, agora) {
+  const r = await fetch(`${SB_URL}/rest/v1/rpc/fm_aprovar_mensagem`, { method: 'POST', headers: sbJson(), body: JSON.stringify({ p_tarefa_id: id, p_texto: texto, p_agora: !!agora }) });
+  const j = await r.json().catch(() => null);
+  if (!r.ok) throw new Error((j && (j.message || j.hint)) || ('erro ' + r.status));
+  return j;
+}
+function rmTextoPlano(id) { return String(_rmEdits[id] ?? document.getElementById('rm-t-' + id)?.value ?? '').trim(); }
+async function rmAprovar(id, semRecarregar) {
+  const t = rmTextoPlano(id);
+  if (!t) { toast('Escreva a mensagem antes de aprovar', 'err'); return false; }
+  try {
+    const quando = await rmAprovarRpc(id, t, false);
+    delete _rmEdits[id]; _rmSel.delete(id);
+    if (!semRecarregar) { toast('✅ Aprovada. Sai às ' + dataHoraBRT(quando), 'ok'); await rmLoad(); }
+    return true;
+  } catch (e) { toast('Não aprovou: ' + e.message, 'err'); return false; }
+}
+async function rmAprovarSelecionadas() {
+  const ids = _rmPlanos.filter(t => _rmSel.has(t.id)).map(t => t.id);
+  if (!ids.length) return;
+  if (!confirm(`Aprovar ${ids.length} mensage${ids.length === 1 ? 'm' : 'ns'}?\n\nSaem pelo número do FM, 15 min entre uma e outra, seg–sáb das 9h às 19h.`)) return;
+  let ok = 0;
+  for (const id of ids) { if (await rmAprovar(id, true)) ok++; }
+  toast(ok + (ok === 1 ? ' aprovada' : ' aprovadas') + '. Veja os horários na aba Na fila.', 'ok');
+  _rmAba = 'fila'; await rmLoad();
+}
+async function rmDescartarPlano(id) {
+  try {
+    const r = await fetch(`${SB_URL}/rest/v1/tarefas?id=eq.${id}&status=eq.sugerida`, { method: 'PATCH', headers: sbJson({ 'Prefer': 'return=minimal' }), body: JSON.stringify({ status: 'descartada', concluida_em: new Date().toISOString() }) });
+    if (!r.ok) throw new Error('erro ' + r.status);
+    _rmSel.delete(id); delete _rmEdits[id]; toast('Descartada', 'ok'); await rmLoad();
+  } catch (e) { toast('Não descartou: ' + e.message, 'err'); }
+}
+function rmDispararEnvio() {
+  fetch('https://webhook.eposmktfilmsia.com.br/webhook/fm-crm-agendados-run', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: '{}' }).catch(() => {});
+}
+async function rmEnviarAgoraPlano(id) {
+  const t = _rmPlanos.find(x => x.id === id) || {};
+  const texto = rmTextoPlano(id);
+  if (!texto) { toast('Escreva a mensagem antes de enviar', 'err'); return; }
+  if (!confirm(`Enviar agora para ${rmNome(t.lead_telefone, t.plano)}, pelo número do FM?\n\nA mensagem sai em alguns segundos, fora da fila.`)) return;
+  try { await rmAprovarRpc(id, texto, true); rmDispararEnvio(); toast('✅ Aprovada. Sai em alguns segundos pelo número do FM', 'ok'); }
+  catch (e) { toast('Não enviou: ' + e.message, 'err'); return; }
+  delete _rmEdits[id]; _rmSel.delete(id); await rmLoad();
+}
+async function rmPatchFila(id, corpo) {
+  const r = await fetch(`${SB_URL}/rest/v1/mensagens_agendadas?id=eq.${id}&status=eq.pendente`, { method: 'PATCH', headers: sbJson({ 'Prefer': 'return=representation' }), body: JSON.stringify(corpo) });
+  const j = await r.json().catch(() => null);
+  if (!r.ok) throw new Error('erro ' + r.status);
+  if (!Array.isArray(j) || !j.length) throw new Error('essa mensagem já saiu ou foi cancelada');
+}
+async function rmEnviarAgoraFila(id) {
+  const s = _rmFila.find(x => x.id === id) || {};
+  if (!confirm(`Enviar agora para ${rmNome(s.lead_telefone)}, pelo número do FM?\n\nA mensagem sai em alguns segundos, fora da fila.`)) return;
+  try { await rmPatchFila(id, { agendada_para: new Date().toISOString() }); rmDispararEnvio(); toast('✅ Sai em alguns segundos pelo número do FM', 'ok'); await rmLoad(); }
+  catch (e) { toast('Não enviou: ' + e.message, 'err'); }
+}
+function rmEditarFila(id) {
+  const s = _rmFila.find(x => x.id === id), box = document.getElementById('rm-fm-' + id);
+  if (!s || !box) return;
+  box.innerHTML = `<small>Mensagem (editando)</small><textarea id="rm-fe-${id}" maxlength="1000" aria-label="Editar mensagem">${escHtml(_rmEdits['f-' + id] ?? s.texto ?? '')}</textarea>
+    <div class="rm-acoes"><button class="rm-btn forte" onclick="rmSalvarFila('${id}')">Salvar</button><button class="rm-btn" onclick="delete _rmEdits['f-${id}'];rmRender()">Cancelar edição</button></div>`;
+  const ta = document.getElementById('rm-fe-' + id);
+  ta.oninput = () => { _rmEdits['f-' + id] = ta.value; };
+  ta.focus();
+}
+async function rmSalvarFila(id) {
+  const t = String(document.getElementById('rm-fe-' + id)?.value || '').trim();
+  if (!t) { toast('Escreva a mensagem', 'err'); return; }
+  try { await rmPatchFila(id, { texto: t }); delete _rmEdits['f-' + id]; toast('Mensagem salva. O horário na fila continua o mesmo.', 'ok'); await rmLoad(); }
+  catch (e) { toast('Não salvou: ' + e.message, 'err'); }
+}
+async function rmCancelarEnvio(id) {
+  if (!confirm('Cancelar o envio desta mensagem?')) return;
+  try { await rmPatchFila(id, { status: 'cancelada', erro: 'cancelada por ' + quemSou() }); toast('Envio cancelado', 'ok'); await rmLoad(); }
+  catch (e) { toast('Não cancelou: ' + e.message, 'err'); }
+}
+rmPodeVer();
+
 async function descartarTarefa(id, telefone) {
   try {
     const r = await fetch(`${SB_URL}/rest/v1/tarefas?id=eq.${id}`, { method: 'PATCH', headers: sbJson({ 'Prefer': 'return=minimal' }), body: JSON.stringify({ status: 'descartada', concluida_em: new Date().toISOString() }) });
@@ -3688,6 +3905,7 @@ function show(id) {
     if(id==='analista') loadAnalista();
     if(id==='relatorio') loadRelatorio();
     if(id==='socio') loadSocio();
+    if(id==='remarketing') rmLoad();
   }
   if(id==='dashboard') {
     setTimeout(() => {
