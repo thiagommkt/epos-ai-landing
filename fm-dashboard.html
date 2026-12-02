@@ -2974,6 +2974,7 @@ async function carregarEquipe() {
   _equipe = data || [];
   const meuEmail = emailLogado();
   _euEquipe = _equipe.find(m => (m.email_login || '').toLowerCase() === meuEmail) || null;
+  if (_euEquipe) { const a = document.getElementById('nav-remarketing'); if (a) a.style.display = ''; }   // aba Remarketing para a equipe FM (01/12)
   // Visão do sócio: só para quem está marcado na equipe (FM: os sócios e o admin)
   const navSocio = document.getElementById('nav-socio');
   if (navSocio) navSocio.style.display = (_euEquipe?.ve_painel_socio || _euEquipe?.papel === 'admin') ? '' : 'none';
@@ -3353,15 +3354,21 @@ async function aprovarPlanoFicha(id, telefone, agora) {
 // ═══ REMARKETING FM (01/12, item 3 do plano "igualar FM à Epos") ═══
 // Mesma aba da Epos, com conta='fm'. Para aprovar = tarefas sugeridas com mensagem (Analista e formulário incompleto).
 // Aprovar → fm_aprovar_mensagem → mensagens_agendadas (fila do número do FM: 15 min entre envios, seg–sáb 9h–19h).
-// Quem envia: [FM] CRM — Agendados e Lembretes (fila central). A Ana continua desligada; só o administrador vê a aba.
+// Quem envia: [FM] CRM — Agendados e Lembretes (fila central). A Ana continua desligada.
+// 01/12 (Thiago: "Pode colocar pro Pedro e César verem o remarketing e aprovarem lá"): vê a aba o administrador e quem é da equipe FM ativa.
 let _rmPlanos = [], _rmFila = [], _rmLeads = {}, _rmAba = 'aprovar', _rmSel = new Set(), _rmEdits = {};
 const RM_STATUS = { pendente: 'Na fila', enviada: 'Enviada', erro: 'Falhou', cancelada: 'Cancelada' };
 const RM_ORIGEM = { analista: 'Analista', formulario_incompleto: 'Formulário incompleto', torneira: 'Torneira' };
 async function rmPodeVer() {
   try {
     const adm = await fetch(`${SB_URL}/rest/v1/rpc/epos_eh_admin`, { method: 'POST', headers: _modoDonoHeaders(), body: '{}' }).then(r => r.json());
+    let daEquipe = !!_euEquipe;
+    if (!daEquipe && emailLogado()) {
+      const r = await fetch(`${SB_URL}/rest/v1/equipe?conta=eq.fm&ativo=eq.true&email_login=ilike.${encodeURIComponent(emailLogado())}&select=id`, { headers: _modoDonoHeaders() }).then(x => x.json()).catch(() => []);
+      daEquipe = Array.isArray(r) && r.length > 0;
+    }
     const a = document.getElementById('nav-remarketing');
-    if (a) a.style.display = adm === true ? '' : 'none';
+    if (a) a.style.display = adm === true || daEquipe ? '' : 'none';
   } catch (e) {}
 }
 async function rmLoad() {
