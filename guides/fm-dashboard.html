@@ -1575,6 +1575,10 @@ html[data-theme="light"] .col-cards::-webkit-scrollbar-thumb:hover{background:rg
       <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.4"><path d="M13 3.5A6 6 0 1 0 14 8"/><path d="M14 2v3h-3"/><path d="M6 8h4M8 6v4" stroke-width="1.2"/></svg>
       Remarketing
     </a>
+    <a data-sec="ligacoes" id="nav-ligacoes" style="display:none" onclick="navTo('ligacoes')">
+      <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.4"><path d="M4.5 1.5l2 3-1.5 1.5a8 8 0 0 0 5 5l1.5-1.5 3 2-1 2.5c-6 .5-11.5-5-11-11z"/></svg>
+      Ligações
+    </a>
     <a data-sec="prospeccao" onclick="navTo('prospeccao')">
       <svg viewBox="0 0 16 16" fill="currentColor"><circle cx="7" cy="7" r="5" fill="none" stroke="currentColor" stroke-width="1.3"/><path d="M11 11l4 4" stroke="currentColor" stroke-width="1.5"/></svg>
       Prospecção
@@ -2044,6 +2048,40 @@ html[data-theme="light"] .col-cards::-webkit-scrollbar-thumb:hover{background:rg
   <div class="rm-abas" id="rm-abas"></div>
   <div class="rm-barra" id="rm-barra"></div>
   <div class="rm-lista" id="rm-lista"><div class="loading"></div></div>
+</section>
+
+<!-- ══ LIGAÇÕES (02/12: item 4 do plano "igualar FM à Epos"; tudo no painel, a Ana continua desligada) ══ -->
+<section class="section" id="s-ligacoes">
+  <div class="sec-head">
+    <div><div class="sec-title">PRECISAM DE <span>LIGAÇÃO</span></div><div class="sec-sub">DO MAIS QUENTE PARA O MAIS FRIO · ROTEIRO · RESULTADO</div></div>
+    <button class="rm-btn" onclick="ligLoad()">↻ Recarregar</button>
+  </div>
+  <div class="rule"></div>
+  <style>
+    .lig-roteiro { background:var(--bg2); border:1px solid var(--bd); margin:0 0 16px; }
+    .lig-roteiro summary { padding:12px 16px; cursor:pointer; font-family:var(--fD); font-size:12px; font-weight:700; letter-spacing:.08em; text-transform:uppercase; color:var(--text); }
+    .lig-roteiro ol { margin:0; padding:4px 20px 16px 38px; font-family:var(--fB); font-size:13px; line-height:1.6; color:var(--text); }
+    .lig-roteiro li { margin:0 0 8px; }
+    .lig-roteiro li b { color:var(--neon); font-weight:600; }
+    .lig-tel { font-family:var(--fM); font-size:13px; color:var(--neon); text-decoration:none; }
+    .lig-res { display:flex; gap:6px; flex-wrap:wrap; }
+    .lig-res .rm-btn { font-size:10px; padding:6px 10px; }
+    .lig-chip-q { color:#e8893d; border-color:#e8893d; }
+  </style>
+  <details class="lig-roteiro" id="lig-roteiro">
+    <summary>Roteiro da ligação (abrir)</summary>
+    <ol>
+      <li><b>Abertura:</b> "Oi, [nome], tudo bem? Aqui é o [seu nome], da Farias &amp; Moura Advocacia, de Brasília. Você falou com a gente sobre a isenção do imposto de renda pela [doença que a pessoa informou]. Tem dois minutinhos?"</li>
+      <li><b>Confirmar o caso:</b> "Hoje ainda desconta imposto de renda do seu benefício? E você tem o laudo ou o relatório médico com o diagnóstico?" Deixe a pessoa falar.</li>
+      <li><b>Por que agora:</b> "Enquanto o pedido não é feito, o desconto continua todo mês. E, se você tem direito, dá para pedir de volta o que foi descontado nos últimos 5 anos."</li>
+      <li><b>Se disser "vou ver depois":</b> "Entendo. Só que cada mês que passa é mais um desconto. Na consulta a gente olha os seus documentos e já te diz se vale seguir."</li>
+      <li><b>Se disser "dá para fazer sozinho no INSS":</b> "Dá para pedir, sim. O que a gente faz é olhar o laudo antes, para o pedido não voltar negado, e cuidar da devolução dos anos anteriores."</li>
+      <li><b>Se desconfiar ("isso é golpe?"):</b> "Faz todo sentido perguntar. Somos a Farias &amp; Moura Advocacia, de Brasília, e você pode conferir o nosso registro na OAB."</li>
+      <li><b>Fechar:</b> "Vamos marcar a sua consulta? Qual dia e qual período ficam melhores para você, manhã ou tarde?"</li>
+      <li><b>Ao desligar:</b> clique no resultado no cartão da pessoa. "Não atendeu" e "Ligar de novo" deixam a pessoa na lista; os outros tiram.</li>
+    </ol>
+  </details>
+  <div class="rm-lista" id="lig-lista"><div class="loading"></div></div>
 </section>
 
 <!-- ══ PROSPECÇÃO ══ -->
@@ -2974,7 +3012,7 @@ async function carregarEquipe() {
   _equipe = data || [];
   const meuEmail = emailLogado();
   _euEquipe = _equipe.find(m => (m.email_login || '').toLowerCase() === meuEmail) || null;
-  if (_euEquipe) { const a = document.getElementById('nav-remarketing'); if (a) a.style.display = ''; }   // aba Remarketing para a equipe FM (01/12)
+  if (_euEquipe) ['nav-remarketing', 'nav-ligacoes'].forEach(n => { const a = document.getElementById(n); if (a) a.style.display = ''; });   // abas Remarketing (01/12) e Ligações (02/12) para a equipe FM
   // Visão do sócio: só para quem está marcado na equipe (FM: os sócios e o admin)
   const navSocio = document.getElementById('nav-socio');
   if (navSocio) navSocio.style.display = (_euEquipe?.ve_painel_socio || _euEquipe?.papel === 'admin') ? '' : 'none';
@@ -3367,8 +3405,11 @@ async function rmPodeVer() {
       const r = await fetch(`${SB_URL}/rest/v1/equipe?conta=eq.fm&ativo=eq.true&email_login=ilike.${encodeURIComponent(emailLogado())}&select=id`, { headers: _modoDonoHeaders() }).then(x => x.json()).catch(() => []);
       daEquipe = Array.isArray(r) && r.length > 0;
     }
-    const a = document.getElementById('nav-remarketing');
-    if (a) a.style.display = adm === true || daEquipe ? '' : 'none';
+    ['nav-remarketing', 'nav-ligacoes'].forEach(n => { const a = document.getElementById(n); if (a) a.style.display = adm === true || daEquipe ? '' : 'none'; });
+    // Link do lembrete da manhã: ?aba=remarketing ou ?aba=ligacoes (guardado antes do login, se precisou logar)
+    let aba = null;
+    try { aba = new URLSearchParams(location.search).get('aba') || sessionStorage.getItem('abrir_aba'); sessionStorage.removeItem('abrir_aba'); } catch (e) {}
+    if ((adm === true || daEquipe) && ['remarketing', 'ligacoes'].includes(aba)) navTo(aba);
   } catch (e) {}
 }
 async function rmLoad() {
@@ -3522,6 +3563,61 @@ async function rmCancelarEnvio(id) {
   catch (e) { toast('Não cancelou: ' + e.message, 'err'); }
 }
 rmPodeVer();
+
+// ═══ LIGAÇÕES FM (02/12, item 4 do plano "igualar FM à Epos") ═══
+// Lista = RPC fm_precisa_ligacao (Analista mandou ligar · formulário sem resposta no WhatsApp em 2 h · esfriou há 3+ dias),
+// do mais quente para o mais frio. Resultado = RPC fm_ligacao_registrar (tabela ligacoes, conta 'fm').
+// "Não atendeu" e "Ligar de novo" mantêm a pessoa na lista; os demais tiram. Nada sai por WhatsApp: tudo fica no painel.
+const LIG_RES = [
+  ['falou_cliente', 'Falei com o cliente'], ['consulta_marcada', '✅ Consulta marcada'], ['ligar_de_novo', 'Ligar de novo'],
+  ['nao_atendeu', 'Não atendeu'], ['sem_direito', 'Não tem direito'], ['sem_interesse', 'Sem interesse'], ['numero_errado', 'Número errado']];
+const LIG_RES_NOME = Object.fromEntries(LIG_RES);
+let _ligLista = [];
+async function ligLoad() {
+  const el = document.getElementById('lig-lista');
+  if (!el) return;
+  el.innerHTML = '<div class="loading"></div>';
+  try {
+    const r = await fetch(`${SB_URL}/rest/v1/rpc/fm_precisa_ligacao`, { method: 'POST', headers: sbJson(), body: '{}' });
+    const j = await r.json();
+    if (!r.ok) throw new Error((j && j.message) || ('erro ' + r.status));
+    _ligLista = Array.isArray(j) ? j : [];
+  } catch (e) { el.innerHTML = `<div class="rm-vazio">Não consegui carregar a lista: ${escHtml(e.message)}</div>`; return; }
+  ligRender();
+}
+function ligRender() {
+  const el = document.getElementById('lig-lista');
+  if (!_ligLista.length) { el.innerHTML = '<div class="rm-vazio">Ninguém precisando de ligação agora.</div>'; return; }
+  el.innerHTML = `<div class="rm-barra">${_ligLista.length} ${_ligLista.length === 1 ? 'pessoa' : 'pessoas'} na lista.</div>` + _ligLista.map(ligCard).join('');
+}
+function ligCard(p, i) {
+  const tel = String(p.telefone || ''), nome = p.nome || maskPhone(tel);
+  const st = STAGES.find(x => x.key === String(p.etapa || '').toLowerCase());
+  const dias = p.desde ? Math.floor((Date.now() - Date.parse(p.desde)) / 864e5) : null;
+  const tent = p.tentativas ? `<span class="rm-chip lig-chip-q">${p.tentativas} tentativa${p.tentativas === 1 ? '' : 's'} · ${escHtml(LIG_RES_NOME[p.ultimo_resultado] || p.ultimo_resultado || '')}</span>` : '';
+  return `<div class="rm-card" id="lig-${i}">
+    <div class="rm-topo"><h3><a href="javascript:void(0)" onclick="abrirFichaPorTelefone('${escHtml(tel)}')" style="color:inherit;text-decoration:none">${escHtml(nome)}</a></h3>
+      <div class="rm-chips"><span class="rm-chip">Nota ${Number(p.temperatura) || 0}</span><span class="rm-chip">${escHtml(st ? st.label : (p.etapa || 'Sem etapa'))}</span>${dias != null ? `<span class="rm-chip">${dias < 1 ? 'hoje' : `há ${dias} dia${dias === 1 ? '' : 's'}`}</span>` : ''}${tent}</div></div>
+    <div class="rm-txt"><small>Por que ligar</small>${escHtml(p.motivo || '')}</div>
+    <div><a class="lig-tel" href="tel:+${escHtml(tel)}">📞 ${escHtml(maskPhone(tel))}</a></div>
+    <div class="rm-txt"><small>Resultado da ligação</small></div>
+    <div class="lig-res">${LIG_RES.map(([k, t]) => `<button class="rm-btn${k === 'consulta_marcada' ? ' forte' : ''}" onclick="ligRegistrar(${i},'${k}')">${t}</button>`).join('')}</div>
+  </div>`;
+}
+async function ligRegistrar(i, resultado) {
+  const p = _ligLista[i]; if (!p) return;
+  let nota = null;
+  if (resultado === 'ligar_de_novo' || resultado === 'falou_cliente') {
+    nota = prompt(`${LIG_RES_NOME[resultado]}: quer deixar uma anotação? (opcional)`, '');
+    if (nota === null) return;
+  }
+  try {
+    const r = await fetch(`${SB_URL}/rest/v1/rpc/fm_ligacao_registrar`, { method: 'POST', headers: sbJson(), body: JSON.stringify({ p_telefone: p.telefone, p_resultado: resultado, p_nota: nota || null }) });
+    if (!r.ok) { const j = await r.json().catch(() => null); throw new Error((j && j.message) || ('erro ' + r.status)); }
+    toast(`Registrado: ${LIG_RES_NOME[resultado]}`, 'ok');
+    await ligLoad();
+  } catch (e) { toast('Não registrou: ' + e.message, 'err'); }
+}
 
 async function descartarTarefa(id, telefone) {
   try {
@@ -3913,6 +4009,7 @@ function show(id) {
     if(id==='relatorio') loadRelatorio();
     if(id==='socio') loadSocio();
     if(id==='remarketing') rmLoad();
+    if(id==='ligacoes') ligLoad();
   }
   if(id==='dashboard') {
     setTimeout(() => {
