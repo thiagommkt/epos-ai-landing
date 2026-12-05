@@ -8808,7 +8808,7 @@ function numCartaoClaude(r) {
   if (saldo != null && saldo < 20) avisos += `<div class="num-aviso">Saldo abaixo de US$ 20. Quando o crédito acaba, a Donna e o Analista param de responder pela API.</div>`;
   return `<div class="num-card"><div class="num-card-tit">API do Claude <span>crédito do Max · cada chamada entra na hora · `
     + `<a class="ga-link" href="https://platform.claude.com/settings/billing" target="_blank" rel="noopener">abrir no Console</a></span></div>`
-    + avisos + `<style>@media (max-width:768px){.claude-kpis .kpi-val{font-size:19px!important;white-space:nowrap}}</style>`   // "US$ 97,53" cortava no celular
+    + avisos + `<style>@media (max-width:768px){#s-numeros .num-kpis.claude-kpis .kpi-val{font-size:19px!important;white-space:nowrap}}</style>`   // "US$ 97,53" cortava no celular
     + `<div class="kpi-row num-kpis claude-kpis">${kpis}</div>`
     + `<div class="ga-barras">${numBarras(dias, 'Gasto por dia (US$) · últimos 30 dias')}</div>`
     + `<div class="num-sub-tit">Onde o crédito vai · últimos 30 dias</div>` + (usos.length ? usos.join('') : '<div class="num-vazio">Nenhuma chamada gravada ainda.</div>')
