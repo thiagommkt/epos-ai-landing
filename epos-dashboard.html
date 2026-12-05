@@ -8779,6 +8779,42 @@ function numCartaoOrigem(o) {
     + '<div class="num-aviso" style="margin-top:12px">Cada lead conta no canal do primeiro contato: o anúncio (código do clique ou UTM), a página de onde a pessoa veio ou o disparo de prospecção pelo telefone. '
     + 'Visitas = site, raio-X e Método, sem a equipe. O custo do disparo pela API oficial do WhatsApp ainda não entra no investido.</div></div>';
 }
+// ═══ API DO CLAUDE (05/12, Thiago: "preciso de uma forma de visualizar o gasto da api do claude") ═══
+// Cada chamada ao Claude grava tokens em claude_uso (n8n direto e a Donna pelo Dify); o banco calcula o custo pela tabela
+// da Anthropic. Saldo estimado = último saldo lido no Console (scripts/claude_saldo_console.py) − gasto gravado depois.
+// RPC epos_claude_resumo (só admin). O Health Check avisa no WhatsApp abaixo de US$ 20 e de US$ 5.
+function numUSD(v) {
+  const n = Number(v) || 0;
+  if (n > 0 && n < 0.01) return '< US$ 0,01';
+  return 'US$ ' + n.toLocaleString('pt-BR', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+}
+function numCartaoClaude(r) {
+  if (!r || r.erro) return '';
+  const hojeBR = new Date(Date.now() - 3 * 3600e3);
+  const porDia = Object.fromEntries((r.por_dia || []).map(d => [d.dia, Number(d.usd) || 0]));
+  const dias = [];
+  for (let i = 29; i >= 0; i--) { const d = new Date(hojeBR.getTime() - i * 864e5).toISOString().slice(0, 10); dias.push({ dia: d, v: porDia[d] || 0 }); }
+  const media7 = dias.slice(-7).reduce((t, d) => t + d.v, 0) / 7;
+  const saldo = r.saldo_estimado == null ? null : Number(r.saldo_estimado);
+  const dura = saldo != null && media7 > 0 ? Math.floor(saldo / media7) : null;
+  const refEm = r.saldo_ref_em ? new Date(r.saldo_ref_em).toLocaleString('pt-BR', { timeZone: 'America/Sao_Paulo', day: '2-digit', month: '2-digit', hour: '2-digit', minute: '2-digit' }) : '';
+  const kpis = numKpi('Saldo estimado', saldo == null ? '—' : numUSD(saldo), refEm ? `Console em ${refEm}: ${numUSD(r.saldo_ref)}, menos ${numUSD(r.gasto_desde_ref)} gastos depois` : 'saldo do Console ainda não lido')
+    + numKpi('Hoje', numUSD(r.hoje), `${numFmt(r.chamadas_hoje)} chamada${r.chamadas_hoje === 1 ? '' : 's'}`)
+    + numKpi('Últimos 7 dias', numUSD(r.dias7), `média ${numUSD(media7)} por dia`)
+    + numKpi('Últimos 30 dias', numUSD(r.dias30), dura != null ? `nesse ritmo o saldo dura ~${numFmt(dura)} dias` : 'sem gasto na última semana');
+  const usos = (r.por_origem || []).map(o => numItem('', o.origem, `${numUSD(o.usd)} · ${numFmt(o.chamadas)} chamada${o.chamadas === 1 ? '' : 's'}`));
+  const modelos = (r.por_modelo || []).map(m => numItem('', m.modelo, `${numUSD(m.usd)} · ${numFmt(m.entrada)} tokens lidos, ${numFmt(m.saida)} escritos`));
+  let avisos = '';
+  if (saldo != null && saldo < 20) avisos += `<div class="num-aviso">Saldo abaixo de US$ 20. Quando o crédito acaba, a Donna e o Analista param de responder pela API.</div>`;
+  return `<div class="num-card"><div class="num-card-tit">API do Claude <span>crédito do Max · cada chamada entra na hora · `
+    + `<a class="ga-link" href="https://platform.claude.com/settings/billing" target="_blank" rel="noopener">abrir no Console</a></span></div>`
+    + avisos + `<style>@media (max-width:768px){.claude-kpis .kpi-val{font-size:19px!important;white-space:nowrap}}</style>`   // "US$ 97,53" cortava no celular
+    + `<div class="kpi-row num-kpis claude-kpis">${kpis}</div>`
+    + `<div class="ga-barras">${numBarras(dias, 'Gasto por dia (US$) · últimos 30 dias')}</div>`
+    + `<div class="num-sub-tit">Onde o crédito vai · últimos 30 dias</div>` + (usos.length ? usos.join('') : '<div class="num-vazio">Nenhuma chamada gravada ainda.</div>')
+    + (modelos.length ? `<div class="num-sub-tit">Por modelo</div>` + modelos.join('') : '')
+    + '<div class="num-aviso" style="margin-top:12px">A Donna roda no Dify (Haiku escolhe a base, Sonnet responde): o Dify informa o consumo somado, e o custo dela é calculado a preço de Sonnet, um pouco acima do real. A conta oficial é a do Console da Anthropic, que atualiza com algumas horas de atraso.</div></div>';
+}
 const NUM_PENDENTES = [
   ['Google Meu Negócio', 'Visualizações do perfil, ligações, pedidos de rota e cliques no site.', 'O Google só libera a API 60 dias depois da validação do perfil (lembrete no WhatsApp em 15/01/2027). Até lá, os números ficam na aba "Desempenho" do próprio perfil.'],
 ];
@@ -8845,6 +8881,7 @@ async function numLoad(dias) {
   let html = '';
   try {
     const desde30 = new Date(Date.now() - 31 * 864e5).toISOString();
+    const claudeP = rmRpc('epos_claude_resumo', {}).catch(() => null);   // 05/12: gasto da API do Claude
     const [{ data }, rs, origem] = await Promise.all([sb(`metricas_redes?conta=eq.epos&dia=gte.${desde}&order=dia.asc&select=fonte,perfil,dia,dados`),
       sb(`instagram_stories?conta=eq.epos&publicado_em=gte.${desde30}&order=publicado_em.desc&select=id,perfil,publicado_em,tipo,thumb,link,dados`).catch(() => ({ data: [] })),
       rmRpc('epos_origem_clientes', { p_dias: _numDias }).catch(() => null),   // 27/11: funil por canal
@@ -8860,6 +8897,7 @@ async function numLoad(dias) {
       }
     if (!html) html = '<div class="num-vazio">Ainda não há números gravados. A rotina roda todo dia às 06h10.</div>';
     if (origem) { try { html = numCartaoInvestRoi(origem, grupos) + numCartaoOrigem(origem) + html; } catch (e) { html = '<div class="num-vazio">Não consegui montar o cartão De onde vêm os clientes.</div>' + html; } }
+    try { html = numCartaoClaude(await claudeP) + html; } catch (e) { html = '<div class="num-vazio">Não consegui montar o cartão da API do Claude.</div>' + html; }
   } catch (e) { html = '<div class="num-vazio">Não consegui ler os números agora.</div>'; }
   html += NUM_PENDENTES.map(([tit, oque, estado]) => `<div class="num-card num-pend"><div class="num-card-tit">${tit} <span>em breve</span></div><p>${oque}</p><p>${estado}</p></div>`).join('');
   corpo.innerHTML = html;
