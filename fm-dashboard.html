@@ -3585,6 +3585,15 @@ async function ligLoad() {
     if (!r.ok) throw new Error((j && j.message) || ('erro ' + r.status));
     _ligLista = Array.isArray(j) ? j : [];
   } catch (e) { el.innerHTML = `<div class="rm-vazio">Não consegui carregar a lista: ${escHtml(e.message)}</div>`; return; }
+  // Conversa do Chat de cada pessoa (07/12, Thiago: "abrir o chat como nas outras")
+  try {
+    const tels = _ligLista.map(p => p.telefone).filter(Boolean);
+    if (tels.length) {
+      const r = await fetch(`${SB_URL}/rest/v1/fm_leads?select=telefone,chatwoot_conversation_id&telefone=in.(${tels.map(encodeURIComponent).join(',')})`, { headers: sbJson() });
+      const conv = r.ok ? Object.fromEntries((await r.json()).map(x => [x.telefone, x.chatwoot_conversation_id])) : {};
+      _ligLista.forEach(p => { p.conv_id = conv[p.telefone] || null; });
+    }
+  } catch (e) { /* sem o botão do chat, a lista continua */ }
   ligRender();
 }
 function ligRender() {
@@ -3601,7 +3610,8 @@ function ligCard(p, i) {
     <div class="rm-topo"><h3><a href="javascript:void(0)" onclick="abrirFichaPorTelefone('${escHtml(tel)}')" style="color:inherit;text-decoration:none">${escHtml(nome)}</a></h3>
       <div class="rm-chips"><span class="rm-chip">Nota ${Number(p.temperatura) || 0}</span><span class="rm-chip">${escHtml(st ? st.label : (p.etapa || 'Sem etapa'))}</span>${dias != null ? `<span class="rm-chip">${dias < 1 ? 'hoje' : `há ${dias} dia${dias === 1 ? '' : 's'}`}</span>` : ''}${tent}</div></div>
     <div class="rm-txt"><small>Por que ligar</small>${escHtml(p.motivo || '')}</div>
-    <div><a class="lig-tel" href="tel:+${escHtml(tel)}">📞 ${escHtml(maskPhone(tel))}</a></div>
+    <div style="display:flex;align-items:center;gap:14px;flex-wrap:wrap"><a class="lig-tel" href="tel:+${escHtml(tel)}">📞 ${escHtml(maskPhone(tel))}</a>
+      ${p.conv_id ? `<button class="rm-btn" onclick="openConversationInChat(${Number(p.conv_id)})">💬 Abrir conversa no Chat</button>` : `<button class="rm-btn" onclick="abrirFichaPorTelefone('${escHtml(tel)}')">Abrir ficha</button>`}</div>
     <div class="rm-txt"><small>Resultado da ligação</small></div>
     <div class="lig-res">${LIG_RES.map(([k, t]) => `<button class="rm-btn${k === 'consulta_marcada' ? ' forte' : ''}" onclick="ligRegistrar(${i},'${k}')">${t}</button>`).join('')}</div>
   </div>`;
