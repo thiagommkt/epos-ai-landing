@@ -2426,6 +2426,11 @@ html[data-theme="light"] .col-cards::-webkit-scrollbar-thumb:hover{background:rg
     .qz-tab th { text-align:left; font-family:var(--fD); font-size:10px; font-weight:600; letter-spacing:.1em; text-transform:uppercase; color:var(--muted); padding:6px 8px; border-bottom:1px solid var(--bd); }
     .qz-tab td { padding:7px 8px; border-bottom:1px solid var(--bd); vertical-align:top; }
     .qz-tab td.n { text-align:right; white-space:nowrap; }
+    .qz-cri { display:flex; align-items:center; gap:10px; min-width:0; }
+    .qz-mini { width:44px; height:44px; flex-shrink:0; background:var(--bg3); border:1px solid var(--bd); border-radius:6px; overflow:hidden; }
+    .qz-mini:empty::after { content:'🎨'; display:flex; align-items:center; justify-content:center; height:100%; font-size:16px; opacity:.5; }
+    .qz-mini img { width:100%; height:100%; object-fit:cover; display:block; }
+    .qz-tab td { vertical-align:middle; }
     .qz-lead { border-top:1px solid var(--bd); padding:9px 0; font-size:13px; }
     .qz-lead summary { cursor:pointer; display:flex; justify-content:space-between; gap:10px; flex-wrap:wrap; list-style:none; }
     .qz-lead summary::-webkit-details-marker { display:none; }
@@ -8222,6 +8227,7 @@ async function qzLoad(dias) {
   _qzLeads = Array.isArray(leads) ? leads : [];
   corpo.innerHTML = qzResumo(q, p) + qzEtapas(p) + qzRespostas(p) + qzCriativos(p) + qzLeadsCard(q) + qzErros(p);
   qzFiltrar('');
+  qzCarregarThumbs();
 }
 function qzEscolher(slug) { _qzSlug = slug; try { localStorage.setItem('qz_slug', slug); } catch (e) {} qzLoad(); }
 function qzResumo(q, p) {
@@ -8256,13 +8262,35 @@ function qzRespostas(p) {
       return `<div class="qz-resp"><h5>${escHtml(qzNomeEtapa(et))}</h5>` + l.map(r => `<div class="qz-linha"><span>${escHtml(r.resposta)}</span><b>${numFmt(r.n)} · ${qzPct(r.n, soma)}</b>
         <div class="qz-trilho"><i style="width:${Math.round(r.n / tot * 100)}%"></i></div></div>`).join('') + '</div>'; }).join('') + '</div></div>';
 }
+// 07/12 (Thiago: "mostrar as miniaturas dos criativos como nas campanhas"): a página grava o ad_id da Meta; o n8n (meta_ad_thumbs)
+// devolve a miniatura de cada um. Guardada no navegador por 1 dia, para não pedir de novo a cada troca de formulário.
+const _qzThumbs = (() => { try { const c = JSON.parse(localStorage.getItem('qz_thumbs') || '{}'); return c.ts > Date.now() - 864e5 ? c.m : {}; } catch (e) { return {}; } })();
+function qzThumbHtml(id) {
+  const t = id && _qzThumbs[id] && _qzThumbs[id].thumb;
+  return `<span class="qz-mini" data-ad="${escHtml(id || '')}">${t ? `<img src="${escHtml(t)}" alt="" loading="lazy" referrerpolicy="no-referrer" onerror="this.remove()">` : ''}</span>`;
+}
+async function qzCarregarThumbs() {
+  const faltam = [...new Set([...document.querySelectorAll('#qz-corpo .qz-mini[data-ad]')].map(e => e.dataset.ad).filter(id => /^\d{15,}$/.test(id) && !(id in _qzThumbs)))];
+  if (faltam.length) {
+    try {
+      const r = await fetch(ACOES_URL, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ token: PROXY_TOKEN, action: 'meta_ad_thumbs', ad_ids: faltam }) });
+      const d = await r.json();
+      if (d && d.success) {
+        faltam.forEach(id => { _qzThumbs[id] = (d.thumbs || {})[id] || { thumb: '' }; });   // sem miniatura também fica guardado (não pergunta de novo hoje)
+        try { localStorage.setItem('qz_thumbs', JSON.stringify({ ts: Date.now(), m: _qzThumbs })); } catch (e) {}
+      }
+    } catch (e) { return; }
+  }
+  document.querySelectorAll('#qz-corpo .qz-mini[data-ad]').forEach(el => { if (!el.firstChild) el.outerHTML = qzThumbHtml(el.dataset.ad); });
+}
 function qzCriativos(p) {
-  const c = {}; (p.criativos || []).forEach(x => { const k = qzDec(x.criativo); const o = c[k] = c[k] || { criativo: k, sessoes: 0, comecaram: 0, contato: 0, concluiram: 0 };
+  const c = {}; (p.criativos || []).forEach(x => { const k = qzDec(x.criativo); const o = c[k] = c[k] || { criativo: k, ad_id: null, sessoes: 0, comecaram: 0, contato: 0, concluiram: 0 };
+    if (!o.ad_id && x.ad_id) o.ad_id = x.ad_id;   // mesmo nome com e sem ad_id: a miniatura vale para as duas linhas somadas
     ['sessoes', 'comecaram', 'contato', 'concluiram'].forEach(f => o[f] += Number(x[f]) || 0); });
   const l = Object.values(c).sort((a, b) => b.concluiram - a.concluiram || b.sessoes - a.sessoes);
   if (!l.length) return '';
   return `<div class="qz-card"><div class="qz-tit">Por criativo <span>do anúncio que trouxe a pessoa (utm_content)</span></div><table class="qz-tab"><thead><tr><th>Criativo</th><th>Visitas</th><th>Começaram</th><th>WhatsApp</th><th>Concluíram</th><th>Taxa</th></tr></thead><tbody>`
-    + l.map(x => `<tr><td>${escHtml(x.criativo)}</td><td class="n" data-r="Visitas">${numFmt(x.sessoes)}</td><td class="n" data-r="Começaram">${numFmt(x.comecaram)}</td>
+    + l.map(x => `<tr><td><div class="qz-cri">${qzThumbHtml(x.ad_id)}<span>${escHtml(x.criativo)}</span></div></td><td class="n" data-r="Visitas">${numFmt(x.sessoes)}</td><td class="n" data-r="Começaram">${numFmt(x.comecaram)}</td>
       <td class="n" data-r="WhatsApp">${numFmt(x.contato)}</td><td class="n" data-r="Concluíram">${numFmt(x.concluiram)}</td><td class="n" data-r="Taxa">${qzPct(x.concluiram, x.sessoes)}</td></tr>`).join('') + '</tbody></table></div>';
 }
 function qzLeadsCard(q) {
