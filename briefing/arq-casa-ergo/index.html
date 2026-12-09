@@ -1,0 +1,240 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<title>Briefing · Evento Arq na Casa Ergo</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,300;9..144,500;9..144,700&family=Instrument+Sans:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+:root{
+  --noite:#07081a; --noite2:#0e1030; --lilas:#a99bff; --lilas2:#7b6cf0; --luz:#e9e6ff;
+  --texto:#d8d6ee; --apagado:#8d8bb0; --linha:rgba(169,155,255,.18); --alerta:#ffb86b;
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{margin:0;background:var(--noite);color:var(--texto);font:16px/1.65 "Instrument Sans",system-ui,sans-serif;
+  background-image:radial-gradient(1200px 600px at 85% -10%,rgba(123,108,240,.28),transparent 60%),
+                   radial-gradient(900px 500px at -10% 40%,rgba(80,70,200,.14),transparent 60%);}
+body::after{content:"";position:fixed;inset:0;pointer-events:none;opacity:.06;
+  background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence baseFrequency='.85' numOctaves='3'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");}
+.wrap{max-width:1080px;margin:0 auto;padding-inline:clamp(16px,4vw,40px);padding-block:0 96px}
+.mono{font-family:"IBM Plex Mono",monospace;font-size:.78rem;letter-spacing:.14em;text-transform:uppercase;color:var(--lilas)}
+h1,h2,h3{font-family:"Fraunces",serif;font-weight:500;color:var(--luz);margin:0}
+/* topo */
+header{position:relative;padding-block:72px 56px;display:grid;grid-template-columns:1.4fr 1fr;gap:40px;align-items:end}
+header h1{font-size:clamp(2.4rem,5.6vw,4.4rem);line-height:1.02;letter-spacing:-.02em;font-weight:300}
+header h1 em{font-style:italic;color:var(--lilas)}
+.portal{justify-self:end;width:min(240px,60vw);aspect-ratio:3/4;position:relative}
+.portal::before{content:"";position:absolute;inset:0;border:14px solid transparent;border-bottom:none;
+  border-radius:999px 999px 0 0;background:linear-gradient(160deg,#d9d2ff,#7b6cf0 45%,#2a1f7a) border-box;
+  -webkit-mask:linear-gradient(#000 0 0) padding-box,linear-gradient(#000 0 0);-webkit-mask-composite:xor;mask-composite:exclude;
+  animation:sobe 1.4s cubic-bezier(.2,.7,.2,1) both}
+.portal::after{content:"";position:absolute;left:-30%;right:-30%;bottom:-2px;height:2px;background:linear-gradient(90deg,transparent,var(--lilas),transparent)}
+@keyframes sobe{from{opacity:0;transform:translateY(30px)}to{opacity:1;transform:none}}
+.meta{display:flex;flex-wrap:wrap;gap:10px 28px;margin-top:28px;color:var(--apagado);font-size:.92rem}
+.meta b{color:var(--luz);font-weight:500}
+/* aviso */
+.aviso{border:1px solid rgba(255,184,107,.35);background:rgba(255,184,107,.06);border-radius:14px;padding:18px 22px;margin-block:8px 56px}
+.aviso .mono{color:var(--alerta)}
+.aviso p{margin:6px 0 0}
+/* seções */
+section{padding-block:44px;border-top:1px solid var(--linha);animation:sobe .9s both}
+section:nth-of-type(2){animation-delay:.08s}section:nth-of-type(3){animation-delay:.16s}
+.cab{display:grid;grid-template-columns:120px 1fr;gap:24px;margin-bottom:22px}
+.cab h2{font-size:clamp(1.6rem,3vw,2.2rem);line-height:1.15}
+.corpo{margin-left:144px}
+@media (max-width:760px){header{grid-template-columns:1fr}.portal{justify-self:start;width:140px}.cab{grid-template-columns:1fr;gap:6px}.corpo{margin-left:0}}
+p{margin:0 0 14px}
+ul{margin:0;padding-left:1.1em}li{margin-bottom:8px}
+li::marker{color:var(--lilas2)}
+strong{color:var(--luz);font-weight:600}
+blockquote{margin:22px 0;padding:6px 0 6px 22px;border-left:2px solid var(--lilas);font-family:"Fraunces",serif;font-style:italic;font-size:1.3rem;line-height:1.4;color:var(--luz)}
+blockquote cite{display:block;font:normal .8rem "IBM Plex Mono",monospace;letter-spacing:.08em;color:var(--apagado);margin-top:8px}
+/* pilares */
+.pilares{display:grid;grid-template-columns:repeat(3,1fr);gap:16px}
+@media (max-width:760px){.pilares{grid-template-columns:1fr}}
+.pilar{background:linear-gradient(180deg,rgba(169,155,255,.08),rgba(169,155,255,.02));border:1px solid var(--linha);border-radius:16px;padding:22px}
+.pilar .n{font-family:"Fraunces",serif;font-size:2.6rem;color:var(--lilas);line-height:1}
+.pilar h3{font-size:1.15rem;margin:10px 0 8px}
+.pilar p{font-size:.95rem;margin:0;color:var(--texto)}
+/* linha do tempo */
+.tempo{position:relative;padding-left:28px}
+.tempo::before{content:"";position:absolute;left:6px;top:6px;bottom:6px;width:1px;background:linear-gradient(var(--lilas),transparent)}
+.passo{position:relative;margin-bottom:22px}
+.passo::before{content:"";position:absolute;left:-27px;top:7px;width:11px;height:11px;border-radius:50%;background:var(--noite);border:2px solid var(--lilas)}
+.passo.gravar::before{background:var(--lilas)}
+.passo h3{font-size:1.15rem}
+.selo{display:inline-block;font:500 .7rem "IBM Plex Mono",monospace;letter-spacing:.1em;text-transform:uppercase;padding:3px 8px;border-radius:999px;background:var(--lilas);color:var(--noite);margin-left:8px;vertical-align:middle}
+.passo p{margin:4px 0 0;color:var(--texto)}
+/* fotos */
+.fotos{display:grid;grid-template-columns:1.25fr 1fr;gap:14px;margin-top:20px}
+@media (max-width:760px){.fotos{grid-template-columns:1fr}}
+figure{margin:0;border-radius:14px;overflow:hidden;border:1px solid var(--linha);background:#000}
+figure img{display:block;width:100%;height:100%;object-fit:cover;max-height:420px}
+figcaption{font-size:.82rem;color:var(--apagado);padding:10px 14px;background:var(--noite2)}
+.mapa-link{color:var(--lilas);text-decoration:none;border-bottom:1px solid var(--linha)}
+.mapa-link:hover{border-color:var(--lilas)}
+.mapa{margin-top:14px;border:1px solid var(--linha);border-radius:14px;overflow:hidden;background:var(--noite2)}
+.mapa iframe{display:block;width:100%;height:300px;border:0;filter:grayscale(.35) contrast(1.05)}
+.botao-mapa{display:block;padding:14px 18px;color:var(--luz);text-decoration:none;font-weight:500}
+.botao-mapa:hover{color:var(--lilas)}
+/* entregas */
+.entregas{display:grid;grid-template-columns:repeat(2,1fr);gap:14px}
+@media (max-width:760px){.entregas{grid-template-columns:1fr}}
+.entrega{border:1px solid var(--linha);border-radius:14px;padding:18px 20px}
+.entrega h3{font-size:1.05rem;margin-bottom:6px}
+.entrega p{font-size:.94rem;margin:0}
+/* faça / evite */
+.duas{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+@media (max-width:760px){.duas{grid-template-columns:1fr}}
+.duas h3{font-size:1rem;margin-bottom:10px}
+/* pendências */
+.pend{list-style:none;padding:0;counter-reset:p}
+.pend li{counter-increment:p;display:grid;grid-template-columns:40px 1fr;gap:12px;padding:14px 0;border-bottom:1px solid var(--linha);margin:0}
+.pend li::before{content:counter(p,decimal-leading-zero);font:500 .85rem "IBM Plex Mono",monospace;color:var(--lilas);padding-top:3px}
+.quem{font:500 .72rem "IBM Plex Mono",monospace;letter-spacing:.08em;color:var(--apagado);text-transform:uppercase}
+footer{margin-top:56px;color:var(--apagado);font-size:.85rem}
+footer code{font-family:"IBM Plex Mono",monospace;color:var(--texto)}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+<header>
+  <div>
+    <div class="mono">Briefing e alinhamento · reunião de 07/12/2026, 18h19</div>
+    <h1 style="margin-top:14px">Cobertura do evento de pré-lançamento do <em>Arq</em></h1>
+    <div class="meta">
+      <span><b>Cliente</b> Ed Rocha (Eduardo), fundador · Meta Agente / Arq</span>
+      <span><b>Comunicação</b> Larissa Martins</span>
+      <span><b>Produção</b> Thiago Montandon · Epos</span>
+      <span><b>Local</b> <a class="mapa-link" href="https://www.google.com/maps/search/?api=1&amp;query=Casa%20%C3%89rgo%2C%20SIA%20Trecho%203%2C%20Bras%C3%ADlia%20DF" target="_blank" rel="noopener">Casa Ergo · SIA Trecho 3, Brasília ↗</a></span>
+    </div>
+  </div>
+  <div class="portal" aria-hidden="true"></div>
+</header>
+
+<div class="aviso">
+  <div class="mono">Atenção: a gravação ficou sem a voz do Thiago</div>
+  <p>A gravação pegou só o áudio da chamada (Ed e Larissa). O microfone do Thiago não entrou. Por isso, as perguntas e propostas que você fez não aparecem aqui. Isso vale sobretudo para os trechos em <strong>10:30–11:05, 12:00–12:30, 12:55–13:35, 15:55–16:55, 17:20–18:15, 19:40–20:25 e 20:35–21:15</strong>, em que Ed e Larissa só respondem "perfeito", "isso", "exatamente". Se você combinou valor, quantidade de vídeos, prazo ou equipamento nesses momentos, acrescente aqui.</p>
+</div>
+
+<section>
+  <div class="cab"><div class="mono">01 · Contexto</div><h2>O que é o Arq e por que o evento existe</h2></div>
+  <div class="corpo">
+    <p>O <strong>Arq</strong> é uma <strong>estação de IA local</strong>: roda dentro da empresa, sem pagar nuvem nem GPT. Os dados ficam sigilosos, e a IA é treinada pelo próprio cliente, então o conhecimento não vaza. O foco é o dia a dia administrativo (PowerPoint executivo para a diretoria, Word com a síntese das reuniões, Excel, agenda, tarefas), e não peças "lindas e maravilhosas".</p>
+    <p>O argumento de custo que o Ed usa é este: com o token caro, uma empresa com 50 pessoas usando IA o dia todo "gasta R$ 30 mil num piscar de olhos" só com agendamento e WhatsApp. Ele diz que no dia da reunião fez três reuniões com empresas e as três pediram exatamente isso: <em>"a gente quer local"</em>.</p>
+    <ul>
+      <li>A startup começou como <strong>Meta Agente</strong> e agora tem duas unidades: Meta Agente e Arq. Ela vem sendo desenvolvida há dois anos.</li>
+      <li>O Ed é engenheiro, vem de TI e de comunicação, e é <strong>head de soluções da Implanta</strong>, onde o produto está em teste há um ano.</li>
+      <li>O projeto nasceu de uma <strong>pesquisa dele no MIT</strong>, que ele vai mostrar no evento junto com os comentários dos professores americanos.</li>
+      <li>O produto <strong>ainda não está pronto</strong>: a previsão é janeiro ou fevereiro. O evento serve para marcar que eles tiveram a ideia primeiro, "senão outra pessoa vai ter".</li>
+      <li>A assessoria de imprensa já está trabalhando, com contato no <strong>Correio Braziliense, no Metrópoles</strong> e "na mídia toda". As redes sociais precisam ser alimentadas agora com informação sobre o produto.</li>
+      <li>Serão <strong>cerca de 30 convidados</strong>, entre eles "pessoas super importantes", que apostaram no projeto desde o início.</li>
+    </ul>
+    <blockquote>"Ou você está controlando a IA, ou ela está controlando você."<cite>Ed Rocha · a narrativa central</cite></blockquote>
+    <p>Ele admite a diferença em relação ao Claude Code: o Arq dá mais trabalho no começo, porque é preciso ensinar. Depois que aprende, faz sozinho. Isso faz parte do argumento, não é uma fraqueza a esconder.</p>
+  </div>
+</section>
+
+<section>
+  <div class="cab"><div class="mono">02 · Objetivos</div><h2>Os três pilares que o vídeo tem que carregar</h2></div>
+  <div class="corpo">
+    <div class="pilares">
+      <div class="pilar"><div class="n">1</div><h3>Marcar a ideia do Arq</h3><p>Solução pioneira de IA local, uma IA brasileira feita por uma startup de Brasília, fora dos grandes centros. E parecer grande, mesmo com 30 convidados.</p></div>
+      <div class="pilar"><div class="n">2</div><h3>Ecossistema e comunidade</h3><p>Mostrar pessoas engajadas que acompanham há dois anos e uma startup que "já nasce madura" (dois anos de desenvolvimento e um ano de teste na Implanta).</p></div>
+      <div class="pilar"><div class="n">3</div><h3>Parte técnica</h3><p>A apresentação do Ed com dados de mercado e a pesquisa do MIT: como a ferramenta funciona.</p></div>
+    </div>
+  </div>
+</section>
+
+<section>
+  <div class="cab"><div class="mono">03 · Roteiro</div><h2>Como o evento vai acontecer</h2></div>
+  <div class="corpo">
+    <div class="tempo">
+      <div class="passo"><h3>Recepção</h3><p>Os convidados chegam e tiram fotos com o Ed, que conversa e mostra o produto em alguns monitores e notebooks espalhados pelo salão.</p></div>
+      <div class="passo gravar"><h3>Auditório: apresentação do Ed <span class="selo">gravar na íntegra</span></h3><p>Auditório pequeno e aconchegante, com cerca de <strong>30 minutos</strong>. É o único momento que o Ed quer gravado do começo ao fim, com microfone nele. Não é uma palestra longa: o objetivo é receber, provocar a nova narrativa e explicar "para que a gente veio".</p></div>
+      <div class="passo"><h3>Volta ao salão: brinde e coquetel</h3><p>Brinde com champanhe e depois o coquetel. <strong>A ordem pode mudar</strong>: se os convidados chegarem tarde, o coquetel vem antes e o champanhe por último.</p></div>
+    </div>
+    <p>O Ed prevê de <strong>40 a 50 minutos</strong> para essa parte, no máximo uma hora. Os horários finais ainda vão ser fechados entre ele e a Larissa.</p>
+    <p><strong>Separado do evento:</strong> no <strong>dia 15</strong> haverá uma <strong>live de 2 horas</strong>, em que o Ed vai explicar o produto com mais calma. Pela gravação não fica claro se ela entra na cobertura.</p>
+    <div class="fotos">
+      <figure><img src="assets/casa-ergo-interior.jpg" alt="Interior da Casa Ergo com sofás, mesa de madeira e teto de tecido ondulado"><figcaption>Casa Ergo: showroom de móveis de alto padrão, parecido com a Casa Cor (poltronas de R$ 30 mil, fornecedores de arquitetura). Mostrado pela Larissa durante a chamada.</figcaption></figure>
+      <figure><img src="assets/casa-ergo-fachada.jpg" alt="Recepção da Casa Ergo com balcão de mármore azul e luminária circular"><figcaption>Recepção com balcão de mármore e luminária circular: há vários cantos "instagramáveis".</figcaption></figure>
+    </div>
+    <div class="mapa">
+      <iframe title="Mapa da Casa Ergo" loading="lazy" referrerpolicy="no-referrer-when-downgrade" src="https://maps.google.com/maps?q=Casa%20%C3%89rgo%2C%20SIA%20Trecho%203%2C%20Bras%C3%ADlia%20DF&amp;z=16&amp;output=embed"></iframe>
+      <a class="botao-mapa" href="https://www.google.com/maps/search/?api=1&amp;query=Casa%20%C3%89rgo%2C%20SIA%20Trecho%203%2C%20Bras%C3%ADlia%20DF" target="_blank" rel="noopener">Abrir a Casa Ergo no Google Maps ↗</a>
+    </div>
+  </div>
+</section>
+
+<section>
+  <div class="cab"><div class="mono">04 · Captação</div><h2>O que eles pediram para gravar</h2></div>
+  <div class="corpo">
+    <div class="entregas">
+      <div class="entrega"><h3>Apresentação completa</h3><p>Os cerca de 30 minutos do Ed no auditório, sem cortes, com áudio de microfone.</p></div>
+      <div class="entrega"><h3>Depoimentos curtos</h3><p>Não é entrevista no estilo podcast. São comentários rápidos de convidados: quem é da comunidade conta que acompanha o Ed e o que espera. Depois do auditório, o que acharam e o quanto a apresentação impactou. Esses takes vão ser inseridos no meio do vídeo.</p></div>
+      <div class="entrega"><h3>Canto fixo de depoimentos</h3><p>A Larissa quer reservar um canto da casa já montado, para não ter que montar na hora. Ela mesma vai escolher as pessoas e avisar: "Thiago, pega essa pessoa". O Ed não quer ser ele a fazer as perguntas e sugeriu a Larissa, mas ela também precisa circular entre os convidados com ele.</p></div>
+      <div class="entrega"><h3>Takes do Ed</h3><p>Frases curtas dele dando alguma informação, se ele quiser deixar.</p></div>
+      <div class="entrega" style="grid-column:1/-1"><h3>Reels de relacionamento para as redes</h3><p>A Casa Ergo no que conversa com a marca, pessoas conversando e felizes, e o produto aparecendo nos monitores. Mais relacionamento do que venda.</p></div>
+    </div>
+    <p style="margin-top:18px">Os depoimentos combinados aparecem na gravação. O número de peças, o prazo de entrega e o formato (horizontal e vertical) <strong>não aparecem</strong>: se você falou disso, foi nos trechos sem a sua voz.</p>
+  </div>
+</section>
+
+<section>
+  <div class="cab"><div class="mono">05 · Linguagem</div><h2>Padrão visual que esperam</h2></div>
+  <div class="corpo">
+    <div class="duas">
+      <div>
+        <h3>O que querem</h3>
+        <ul>
+          <li><strong>Alta qualidade técnica:</strong> o público e a marca são de alto padrão.</li>
+          <li><strong>Estilo cinema</strong>, imersivo, do tipo "caraca, quero ver mais".</li>
+          <li>Cor, definição e equilíbrio bem cuidados: quem tem que impactar é a marca.</li>
+          <li><strong>Mais dinamismo do que efeitos.</strong></li>
+          <li>Humanização: o tema é IA, então o vídeo precisa trazer gente.</li>
+          <li>Usar o <strong>portal (arco)</strong> sempre que possível. Ele é a logo, e a casa tem arcos.</li>
+        </ul>
+      </div>
+      <div>
+        <h3>O que evitar</h3>
+        <ul>
+          <li>Deixar a Casa Ergo virar a protagonista. Nas palavras do Ed: "se você se empolgar, nem vê a gente". O lugar é o pano de fundo, e o Arq é o centro o tempo todo.</li>
+          <li>Imagem de IA em baixa qualidade ou pixelada. Usar IA é permitido (o vídeo-manifesto da Larissa foi feito com IA, animando quadros), mas sempre em alta qualidade.</li>
+          <li>Excesso de efeito.</li>
+        </ul>
+        <p style="margin-top:12px;font-size:.92rem;color:var(--apagado)">A Larissa elogiou a edição com o Claude ("edita muito bem") e não se opõe a ela.</p>
+      </div>
+    </div>
+    <blockquote>"Do portal para dentro é meu. Me pertence. Eu não preciso mais abrir o meu portal para as big techs pegarem meus dados."<cite>Larissa Martins · a narrativa visual da marca</cite></blockquote>
+    <div class="fotos" style="grid-template-columns:minmax(0,420px)">
+      <figure><img src="assets/identidade-fundo-larissa.jpg" alt="Fundo de tela com a frase Sua IA. No seu terminal e um arco 3D lilás"><figcaption>A identidade visual aparece no fundo de tela da Larissa: noite azul-violeta, arco 3D lilás e "Sua IA. No seu te[rminal]… A sua bancada inteligente". O nome "Arq" vem de arquitetura.</figcaption></figure>
+    </div>
+  </div>
+</section>
+
+<section>
+  <div class="cab"><div class="mono">06 · Próximos passos</div><h2>Pendências</h2></div>
+  <div class="corpo">
+    <ul class="pend">
+      <li><div><span class="quem">Thiago</span><br>Marcar a <strong>visita técnica à Casa Ergo</strong>. O espaço é aberto: é só passar o horário para a Larissa, que avisa o dono, e um recepcionista vai orientar a visita.</div></li>
+      <li><div><span class="quem">Larissa + Ed</span><br>Fechar os <strong>horários do evento</strong> (a conversa ficou para 08/12) e mandar a programação para você apontar o que precisa antes de cada momento.</div></li>
+      <li><div><span class="quem">Larissa</span><br>Enviar o <strong>Design System</strong> da marca, que o Ed pediu para ela passar logo.</div></li>
+      <li><div><span class="quem">Confirmar</span><br><strong>Data e horário do evento</strong>: não aparecem na gravação. A única data citada é a <strong>live do dia 15</strong> (2 h). Confirme também se ela faz parte da cobertura.</div></li>
+      <li><div><span class="quem">Confirmar</span><br>A grafia oficial do nome: <strong>Arq</strong> (de arquitetura, como explicou a Larissa) ou "Arc". Na gravação soa como "Arq/Arco".</div></li>
+      <li><div><span class="quem">Thiago</span><br>Completar o que você propôs na reunião (entregas, prazo, valor, equipe), porque essa parte não ficou gravada.</div></li>
+    </ul>
+  </div>
+</section>
+
+<footer>
+  Fonte: gravação da reunião de 07/12/2026 (23 min 52 s), transcrita e compilada pela Epos.
+</footer>
+</div>
+</body>
+</html>
